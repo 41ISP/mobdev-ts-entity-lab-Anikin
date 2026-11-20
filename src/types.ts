@@ -2,7 +2,7 @@ export const DRONE_TYPES = ['Zombie-drone', 'Disassembly-drone', 'Worker-drone']
 export type DroneType = (typeof DRONE_TYPES)[number]
 
 export const DRONE_STATUSES = ['active', 'notActive', 'destroyed'] as const
-export type DroneStatus = (typeof DRONE_STATUS)[number]
+export type DroneStatus = (typeof DRONE_STATUSES)[number]
 
 export const ABILITIES = ["Null", "Hologram", "Telekinesis", "CallBackPing", "Claws", "Wings", "Weapons", "Rail-gun", "Plot Armor", "Resistance to solver"] as const
 export type Ability = (typeof ABILITIES)[number]

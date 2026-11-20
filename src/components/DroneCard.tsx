@@ -1,64 +1,78 @@
 import { getImageUrl } from "../api"
 import type { IDrone } from "../types"
-import {useDroneStore} from "../store"
 
-
-interface Props 
+interface Props extends IDrone 
 {
-    drone: IDrone
+    onDelete: (documentId: string) => void
 }
-export function DroneCard ({drone}: Props) {
+
+export function DroneCard(
+{
+    droneName,
+    droneType,
+    droneStatus,
+    naniteUse,
+    height,
+    image,
+    ability,
+    description,
+    documentId,
+    onDelete
+}: Props) 
+{
     return (
-        <article className="card">
-            <div className="card__cover"> 
-                {drone.image ? (
+        <article 
+        className="card"
+        >
+            <div 
+            className="card__cover"
+            >
+                {image ? (
                     <img 
-                    src={getImageUrl(drone.image.url)} 
-                    alt={drone.image.alternativeText ?? drone.droneName}/>
+                        src={getImageUrl(image.url)} 
+                        alt={image.alternativeText ?? droneName} 
+                    />
                 ) : (
                     <span>
-                        {drone.droneName.charAt(0)}
+                        {droneName.charAt(0)}
                     </span>
-                    )}
-                  {drone.height && <b className="card__badge">{drone.height} см</b>}
+                )}
+                {height && <b className="card__badge">{height} см</b>}
             </div>
             <div 
             className="card__body">
                 <h3>
-                    {drone.droneName}
+                    {droneName}
                 </h3>
+                {description && <p className="card__desc">{description}</p>}
                 
-                {drone.description &&
-                    <p className="card__desc"> 
-                    {drone.description}
-                    </p>
-                }
+                <p 
+                    className="card__meta">Тип: {droneType}
+                </p>
+                <p 
+                    className="card__meta">Статус: {droneStatus}
+                </p>
+                <p
+                    className="card__meta">Наниты: {naniteUse ? "Да" : "Нет"}
+                </p>
 
-                <p 
-                className="card__meta">Тип: {drone.droneType || "Неизвестен"}
-                </p>
-                <p 
-                className="card__meta">Статус: drone.droneStatus
-                </p>
-                <p 
-                className="card__meta">Использует наниты: drone.naniteUse
-                </p> 
-                
                 <div 
-                className='chips'>
-                    {drone.ability?.map((a) => (
-                        <span key={a} className="chip"> 
-                        {a}
+                    className="chips">
+                    {ability?.map((a) => (
+                        <span 
+                            key={a} 
+                            className="chip">{a}
                         </span>
                     ))}
                 </div>
             </div>
+
             <footer 
             className="card__footer">
-                <button
-                    className='link-btn'
-                    onClick={() => removeDrone(drone.documentId)}
-                    >
+                <button 
+                    className="link-btn" 
+                    onClick={() => onDelete(documentId)}
+                >
                     Удалить
                 </button>
             </footer>

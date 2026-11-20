@@ -1,5 +1,5 @@
-import {axios} from 'axios'
-import {IDrone, IDroneInput, IStrapiResponse} from './tipes'
+import axios from "axios"
+import type { IDrone, IDroneInput, IStrapiResponse } from "./types"
 
 const API_URL = import.meta.env.VITE_API_URL
 const API_KEY = import.meta.env.VITE_API_KEY

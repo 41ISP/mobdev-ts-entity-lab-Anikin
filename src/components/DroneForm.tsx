@@ -1,80 +1,154 @@
-import {FormEvent, useStaate} from 'react'
-import {useDroneStore} from '../store'
+import { useState } from "react"
+import { useDroneStore } from "../useDroneStore"
 import 
-{
-    DRONE_TYPES,
-    DRONE_STATUSES,
-    ABILITIES,
-    IDroneInput,
-    DroneType,
-    DroneStatus
+{ 
+DRONE_TYPES, 
+DRONE_STATUSES, 
+ABILITIES
 } from "../types"
-export function DroneForm() {
-    const addDrone = useDroneStore ((s) => s.addDrone)
+import type 
+{ 
+IDroneInput,
+DroneType, 
+DroneStatus 
+} from "../types"
+
+// Начальное состояние (как у одноклассников)
+const initialForm: IDroneInput = 
+{
+    droneName: "",
+    description: "",
+    height: 0,
+    droneType: "Worker-drone",
+    droneStatus: "active",
+    naniteUse: false,
+    ability: []
+}
+
+export function DroneForm() 
+{
+    const [form, setForm] = useState<IDroneInput>(initialForm)
+    const [localError, setLocalError] = useState<string | null>(null)
     
-    
-    
-    
-    
+    const addDrone = useDroneStore((state) => state.addDrone)
+    const isLoading = useDroneStore((state) => state.isLoading)
+
+    const onChange = <K extends keyof IDroneInput>(key: K, value: IDroneInput[K]) => 
+        {
+            setForm(prev => (
+            { 
+                ...prev, [key]: value 
+            }))
+        }
+
+    const toggleAbility = (abilityName: string) => 
+    {
+        const current = form.ability || []
+        const newAbilities = current.includes(abilityName)
+            ? current.filter(a => a !== abilityName)
+            : [...current, abilityName]
+        onChange("ability", newAbilities)
+    }
+
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => 
+    {
+        e.preventDefault()
+        setLocalError(null)
+        
+        try 
+        {
+            await addDrone(form)
+            setForm(initialForm) // Очищаем форму после успеха
+        } catch (error: any) {
+            setLocalError(error.response?.data?.error?.message ?? "Не удалось создать дрона...")
+        }
+    }
+
     return (
-        <form className="form">
-            <h2>Добавить сущность</h2>
+        <form className="form" onSubmit={handleSubmit}>
+            <h2>Добавить дрона</h2>
+            {localError && <p className="error">{localError}</p>}
 
             <label className="field">
-                Строка
-                <input type="text" required />
+                Кличка / Имя
+                <input 
+                    type="text" 
+                    required 
+                    value={form.droneName} 
+                    onChange={(e) => onChange("droneName", e.target.value)} 
+                />
             </label>
 
             <label className="field">
-                Длинный текст
-                <textarea rows={3} />
+                Описание
+                <textarea 
+                    rows={3} 
+                    value={form.description ?? ""} 
+                    onChange={(e) => onChange("description", e.target.value)} 
+                />
             </label>
 
             <label className="field">
-                Целое число
-                <input type="number" min={0} step={1} />
+                Рост, см
+                <input 
+                    type="number" 
+                    min={0} 
+                    step={1} 
+                    value={form.height ?? 0} 
+                    onChange={(e) => onChange("height", Number(e.target.value))} 
+                />
             </label>
 
             <label className="field">
-                Число с плавающией точкой
-                <input type="number" min={0} step={0.01} />
+                Тип дрона
+                <select 
+                    value={form.droneType ?? ""} 
+                    onChange={(e) => onChange("droneType", e.target.value as DroneType)}
+                >
+                    {DRONE_TYPES.map(t => (
+                        <option key={t} value={t}>{t}</option>
+                    ))}
+                </select>
             </label>
 
             <label className="field">
-                <span>Диапазон</span>
-                <input type="range" min={0} max={10} step={0.5} />
-            </label>
-
-            <label className="field">
-                Дата
-                <input type="date" required />
-            </label>
-
-            <label className="field">
-                Выпадающий список
-                <select>
-                    <option>Вариант 1</option>
+                Статус
+                <select 
+                    value={form.droneStatus ?? ""} 
+                    onChange={(e) => onChange("droneStatus", e.target.value as DroneStatus)}
+                >
+                    {DRONE_STATUSES.map(s => (
+                        <option key={s} value={s}>{s}</option>
+                    ))}
                 </select>
             </label>
 
             <fieldset>
-                <legend>Группа чекбоксов</legend>
-                <label className="check">
-                    <input type="checkbox" />
-                    Чекбокс 1
-                </label>
-                <label className="check">
-                    <input type="checkbox" />
-                    Чекбокс 2
-                </label>
+                <legend>Способности</legend>
+                {ABILITIES.map(a => (
+                    <label key={a} className="check">
+                        <input 
+                            type="checkbox" 
+                            checked={form.ability?.includes(a) ?? false} 
+                            onChange={() => toggleAbility(a)} 
+                        />
+                        {a}
+                    </label>
+                ))}
             </fieldset>
 
             <label className="check">
-                <input type="checkbox" />
-                Чекбокс
+                <input 
+                    type="checkbox" 
+                    checked={form.naniteUse ?? false} 
+                    onChange={(e) => onChange("naniteUse", e.target.checked)} 
+                />
+                Использует наниты
             </label>
 
-            <button className="btn">Добавить</button>
+            <button className="btn" type="submit" disabled={isLoading}>
+                {isLoading ? "Сохраняем..." : "Добавить"}
+            </button>
         </form>
     )
 }
