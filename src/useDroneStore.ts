@@ -19,19 +19,16 @@ export const useDroneStore = create<IDroneStore>((set, get) => ({
 
     getDrones: async () => {
         set({ isLoading: true, error: null })
-        try 
-        {
+        try {
             const res = await api.getDrones()
             set({ drones: res })
-        } catch (error) 
-        {
+        } catch (error) {
             let msg = "Ошибка загрузки"
             if (axios.isAxiosError(error)) {
                 msg = error.response?.data?.error?.message || msg
             }
             set({ error: msg })
-        } finally 
-        {
+        } finally {
             set({ isLoading: false })
         }
     },
@@ -52,15 +49,13 @@ export const useDroneStore = create<IDroneStore>((set, get) => ({
 
     removeDrone: async (documentId: string) => {
         set({ isLoading: true, error: null })
-        try 
-        {
+        try {
             await api.deleteDrone(documentId)
             await get().getDrones() 
         } catch (error: any) {
             const msg = error.response?.data?.error?.message || "Ошибка удаления"
             set({ error: msg })
-        } finally 
-        {
+        } finally {
             set({ isLoading: false })
         }
     }
